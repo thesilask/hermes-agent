@@ -679,10 +679,10 @@ class TestLaunchdServiceRecovery:
         assert "stale" in output.lower()
         assert "not loaded" in output.lower()
 
-    def test_launchd_domain_uses_user_domain(self):
-        # The user/<uid> domain (not gui/<uid>) is the one reachable from
-        # non-Aqua/background sessions on macOS 26+ (issue #23387).
-        assert gateway_cli._launchd_domain() == f"user/{os.getuid()}"
+    def test_launchd_domain_uses_gui_domain(self):
+        # LaunchAgents register under the GUI login domain; service management
+        # must target the same domain or launchctl reports misleading failures.
+        assert gateway_cli._launchd_domain() == f"gui/{os.getuid()}"
 
     def test_launchctl_domain_unsupported_recognizes_macos26_codes(self):
         # Codes that persist after a fresh bootstrap → launchd truly unavailable.

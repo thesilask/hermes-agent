@@ -3042,11 +3042,10 @@ def get_launchd_label() -> str:
 
 
 def _launchd_domain() -> str:
-    # The `user/<uid>` domain (vs the older `gui/<uid>`) is reachable from
-    # non-Aqua/background sessions (SSH, headless, login items) and is the only
-    # one that supports service management on macOS 26+. `gui/<uid>` returns
-    # error 125 ("Domain does not support specified action") there. See #23387.
-    return f"user/{os.getuid()}"  # windows-footgun: ok — POSIX launchd (macOS) helper, never invoked on Windows
+    # LaunchAgents are registered in the GUI login domain. Targeting
+    # user/<uid> makes launchctl miss already-registered jobs and misdiagnose
+    # healthy services as unloadable/bootstrap failures.
+    return f"gui/{os.getuid()}"  # windows-footgun: ok — POSIX launchd (macOS) helper, never invoked on Windows
 
 
 # On macOS, exit code 125 ("Domain does not support specified action") and
